@@ -943,7 +943,7 @@ html[data-keyboard-open="true"] {
   .brand-mobile-scrollbar {
     display: block;
     position: fixed;
-    left: 0;
+    right: 0;
     top: var(--header-height);
     bottom: var(--mobile-bottom-nav-h);
     width: 6px;
