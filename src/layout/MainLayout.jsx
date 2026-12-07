@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { CartDrawer } from '../components/cart/CartDrawer';
+import { BrandScrollbar } from '../components/common/BrandScrollbar';
 import { Header } from '../components/header/Header';
 import { MobileBottomNav } from '../components/header/MobileBottomNav';
 import { Footer } from '../components/home/Footer';
@@ -123,6 +124,7 @@ export function MainLayout() {
       </motion.main>
 
       <Footer />
+      <BrandScrollbar />
       <MobileBottomNav isKeyboardOpen={isKeyboardOpen} />
       <CartDrawer />
       <QuickAddPhoneModal />
