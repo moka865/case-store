@@ -886,36 +886,30 @@ html[data-keyboard-open="true"] {
 }
 
 /* Brand-aligned custom scrollbar: Brand-Black rail with Crimson -> Logo Gold gradient thumb */
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
+*:not(.no-scrollbar)::-webkit-scrollbar {
   width: 11px;
   height: 11px;
 }
 
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track {
+*:not(.no-scrollbar)::-webkit-scrollbar-track {
   background: var(--brand-black);
 }
 
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb {
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--brand) 0%, var(--brand-yellow) 100%);
   border-radius: 999px;
   border: 2px solid var(--brand-black);
 }
 
-html::-webkit-scrollbar-thumb:hover,
-body::-webkit-scrollbar-thumb:hover {
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, var(--brand-hover) 0%, var(--brand-yellow-hover) 100%);
 }
 
-html::-webkit-scrollbar-thumb:active,
-body::-webkit-scrollbar-thumb:active {
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb:active {
   background: linear-gradient(180deg, var(--brand-yellow) 0%, var(--brand) 100%);
 }
 
-html::-webkit-scrollbar-corner,
-body::-webkit-scrollbar-corner {
+*:not(.no-scrollbar)::-webkit-scrollbar-corner {
   background: var(--brand-black);
 }
 
@@ -924,6 +918,60 @@ body::-webkit-scrollbar-corner {
   html {
     scrollbar-width: thin;
     scrollbar-color: var(--brand-yellow) var(--brand-black);
+  }
+}
+
+/* Always-colored gradient scrollbar overlay for phone/touch viewports where OS hides ::-webkit-scrollbar */
+.brand-mobile-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .brand-mobile-scrollbar {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: var(--header-height);
+    bottom: var(--mobile-bottom-nav-h);
+    width: 6px;
+    z-index: 45;
+    background-color: var(--brand-black);
+    touch-action: none;
+    user-select: none;
+    transition: opacity 180ms ease;
+  }
+
+  .brand-mobile-scrollbar[data-scrollable="false"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .brand-mobile-scrollbar-thumb {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 0;
+    min-height: 38px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--brand) 0%, var(--brand-yellow) 100%);
+    will-change: transform, height;
+  }
+
+  .brand-mobile-scrollbar[data-dragging="true"] .brand-mobile-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--brand-yellow) 0%, var(--brand) 100%);
   }
 }
 
