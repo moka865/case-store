@@ -170,6 +170,9 @@
   --brand-yellow-hover: #F2C200;
   --brand-yellow-tint: #FEF7D6;
 
+  /* Official Home Hero Stage Ground (hero-only; product cards keep fixed --card-bg) */
+  --hero-stage-bg: var(--brand-yellow);
+
   /* Positive / COD Status */
   --jade: #0E6F4F;             /* 6.1:1 WCAG AA with #FFFFFF text */
   --jade-tint: #E3F4EE;
@@ -619,6 +622,211 @@ html[data-keyboard-open="true"] {
     filter: var(--case-shadow-active);
   }
 
+  /* Full first-screen continuous case showcase (unified solid Logo Gold --hero-stage-bg, 100svh avoids toolbar jump, overflow: clip prevents focus scroll) */
+  .showcase-hero {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - var(--header-height) - var(--mobile-bottom-nav-h));
+    height: calc(100svh - var(--header-height) - var(--mobile-bottom-nav-h));
+    min-height: 360px;
+    background-color: var(--hero-stage-bg);
+    border-bottom: 3px solid var(--brand-black);
+    overflow: clip;
+  }
+
+  @media (min-width: 1024px) {
+    .showcase-hero {
+      height: calc(100vh - 103px);
+      height: calc(100svh - 103px);
+      min-height: 540px;
+    }
+  }
+
+  [data-showcase-slot][data-active="true"] {
+    z-index: 30;
+  }
+
+  [data-showcase-slot][data-grabbed="true"] {
+    z-index: 40;
+  }
+
+  /* Desktop grab affordance across the continuous hero stage */
+  @media (hover: hover) and (pointer: fine) {
+    .showcase-stage {
+      cursor: grab;
+    }
+
+    .showcase-stage[data-dragging="true"],
+    .showcase-stage[data-dragging="true"] .showcase-case-link {
+      cursor: grabbing;
+    }
+  }
+
+  /* Interactive hero case button link — exact silhouette hit-target, GPU transform + opacity only */
+  .showcase-case-link {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 2.8%;
+    bottom: 7.5%;
+    display: block;
+    border-radius: 13% / 6.5%;
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+    transform-origin: center center;
+    transition:
+      transform 360ms cubic-bezier(0.22, 1.24, 0.36, 1),
+      opacity 260ms var(--ease-out-expo);
+    will-change: transform, opacity;
+  }
+
+  /* 14:1 AAA Brand-Black focus outline on Logo Gold hero stage */
+  .showcase-case-link:focus-visible {
+    outline: 3px solid var(--brand-black);
+    outline-offset: 6px;
+  }
+
+  .showcase-case-bob {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform-origin: center center;
+    transition: transform 240ms var(--ease-out-expo);
+    will-change: transform;
+  }
+
+  /* Pre-styled radial elevation plinth behind grabbed case — animates strictly opacity & transform */
+  .showcase-grab-aura {
+    position: absolute;
+    inset: 8% 6% 4% 6%;
+    border-radius: 26% / 14%;
+    background: radial-gradient(
+      ellipse at 50% 56%,
+      rgba(1, 0, 0, 0.36) 0%,
+      rgba(1, 0, 0, 0.16) 46%,
+      rgba(1, 0, 0, 0) 74%
+    );
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.92);
+    pointer-events: none;
+    transition:
+      opacity 220ms var(--ease-out-expo),
+      transform 280ms var(--ease-out-expo);
+    will-change: transform, opacity;
+  }
+
+  .showcase-case-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    z-index: 20;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.95);
+    transition:
+      transform 260ms var(--ease-out-expo),
+      opacity 220ms ease;
+    will-change: transform, opacity;
+  }
+
+  [data-showcase-slot][data-active="true"] .showcase-case-link {
+    transform: translate3d(0, -16px, 0) scale(1.065) rotate(-1.6deg);
+    opacity: 1;
+  }
+
+  [data-showcase-slot][data-active="true"] .showcase-case-bob {
+    animation: showcase-hover-bob 2.6s ease-in-out infinite;
+  }
+
+  [data-showcase-slot][data-active="true"] .showcase-case-pill {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  [data-showcase-slot]:not([data-grabbed="true"]) .showcase-case-link:active {
+    transform: translate3d(0, -5px, 0) scale(1.01) rotate(0deg);
+    transition-duration: 90ms;
+  }
+
+  /* Grabbed hero case physical lift, elevation shadow bloom, and product pill (desktop + touch) */
+  [data-showcase-slot][data-grabbed="true"] .showcase-case-link {
+    transform: translate3d(0, -22px, 0) scale(1.09);
+    opacity: 1;
+    transition-duration: 180ms;
+  }
+
+  [data-showcase-slot][data-grabbed="true"] .showcase-case-bob {
+    animation: none;
+    transition: none;
+  }
+
+  [data-showcase-slot][data-grabbed="true"] .showcase-grab-aura {
+    opacity: 1;
+    transform: translate3d(0, 26px, 0) scale(1.12);
+  }
+
+  [data-showcase-slot][data-grabbed="true"] .showcase-case-pill {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  /* Spotlight dim on non-active sibling cases while one hero case is hovered, focused, or grabbed */
+  [data-has-active="true"] [data-showcase-slot]:not([data-active="true"]) .showcase-case-link {
+    opacity: 0.48;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+
+  [data-dragging="true"][data-has-grabbed="true"] [data-showcase-slot]:not([data-grabbed="true"]) .showcase-case-link {
+    opacity: 0.58;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+
+  @keyframes showcase-hover-bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(0, -6px, 0) rotate(1.1deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .showcase-case-link,
+    .showcase-case-bob,
+    .showcase-grab-aura,
+    .showcase-case-pill {
+      transition: none;
+    }
+
+    [data-showcase-slot][data-active="true"] .showcase-case-bob {
+      animation: none;
+    }
+
+    [data-showcase-slot][data-active="true"] .showcase-case-link {
+      transform: translate3d(0, -8px, 0) scale(1.03);
+    }
+
+    [data-showcase-slot][data-grabbed="true"] .showcase-case-link {
+      transform: translate3d(0, -10px, 0) scale(1.04);
+    }
+
+    [data-showcase-slot][data-grabbed="true"] .showcase-grab-aura {
+      opacity: 0.85;
+      transform: translate3d(0, 14px, 0) scale(1.04);
+    }
+
+    [data-has-active="true"] [data-showcase-slot]:not([data-active="true"]) .showcase-case-link,
+    [data-dragging="true"][data-has-grabbed="true"] [data-showcase-slot]:not([data-grabbed="true"]) .showcase-case-link {
+      transform: none;
+      opacity: 0.65;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn-primary,
     .btn-outline,
@@ -675,6 +883,48 @@ html[data-keyboard-open="true"] {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Brand-aligned custom scrollbar: Brand-Black rail with Crimson -> Logo Gold gradient thumb */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: var(--brand-black);
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-yellow) 100%);
+  border-radius: 999px;
+  border: 2px solid var(--brand-black);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--brand-hover) 0%, var(--brand-yellow-hover) 100%);
+}
+
+html::-webkit-scrollbar-thumb:active,
+body::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, var(--brand-yellow) 0%, var(--brand) 100%);
+}
+
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner {
+  background: var(--brand-black);
+}
+
+/* Firefox fallback (scoped so Chromium 121+ preserves the ::-webkit-scrollbar gradient) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-yellow) var(--brand-black);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

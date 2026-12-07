@@ -19,6 +19,10 @@ import { useStore } from '../context/StoreContext';
 import { storeService } from '../services/storeService';
 
 const LIGHT_INK_ARTWORKS = new Set([
+  'persian-stallions',
+  'golden-tide',
+  'morning-shift-edition',
+  'starry-night',
   'zamalek-dusk',
   'extra-time-90',
   'midnight-ronin',
