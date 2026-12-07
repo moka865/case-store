@@ -128,6 +128,7 @@ export function BrandScrollbar() {
   return (
     <div
       ref={railRef}
+      dir="ltr"
       aria-hidden="true"
       data-scrollable="true"
       data-dragging="false"
