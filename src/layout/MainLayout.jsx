@@ -94,21 +94,23 @@ export function MainLayout() {
       <Header />
 
       {/* Non-sticky mobile COD & shipping strip — visible at page top without eating scroll height */}
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--ink)] lg:hidden">
-        <div className="page-container flex min-h-[30px] items-center justify-between gap-3 py-1 text-[11.5px] sm:text-[12.5px]">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand)]" aria-hidden="true" />
-            <span className="shrink-0 font-bold">{STORE_CONFIG.paymentLabelAr}</span>
-            <span className="text-[var(--ink-muted)]/60" aria-hidden="true">·</span>
-            <span className="truncate text-[var(--ink-muted)]">
-              شحن القاهرة والجيزة {cairoFee} {STORE_CONFIG.currencyLabel}
+      {pathname !== '/' ? (
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--card-bg)] text-[var(--ink)] lg:hidden">
+          <div className="page-container flex min-h-[30px] items-center justify-between gap-3 py-1 text-[11.5px] sm:text-[12.5px]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand)]" aria-hidden="true" />
+              <span className="shrink-0 font-bold">{STORE_CONFIG.paymentLabelAr}</span>
+              <span className="text-[var(--ink-muted)]/60" aria-hidden="true">·</span>
+              <span className="truncate text-[var(--ink-muted)]">
+                شحن القاهرة والجيزة {cairoFee} {STORE_CONFIG.currencyLabel}
+              </span>
+            </div>
+            <span className="hidden shrink-0 text-[var(--ink-muted)] sm:inline">
+              طباعة خلال {STORE_CONFIG.productionDays} أيام عمل
             </span>
           </div>
-          <span className="hidden shrink-0 text-[var(--ink-muted)] sm:inline">
-            طباعة خلال {STORE_CONFIG.productionDays} أيام عمل
-          </span>
         </div>
-      </div>
+      ) : null}
 
       <motion.main
         key={routeGroup}

@@ -8,7 +8,7 @@ import {
 } from '../contracts/handoffSchema';
 import { CATEGORIES } from '../data/categories';
 import { GOVERNORATES } from '../data/governorates';
-import { HERO_CASES } from '../data/heroCases';
+import { SHOWCASE_CASES } from '../data/showcaseCases';
 import { MATERIALS } from '../data/materials';
 import { PHONE_BRANDS, PHONE_MODELS } from '../data/phoneModels';
 import { PRODUCTS } from '../data/products';
@@ -99,8 +99,8 @@ export const storeService = {
     return PRODUCTS.filter((p) => p.featuredInHero);
   },
 
-  getHeroCases() {
-    return [...HERO_CASES];
+  getShowcaseCases() {
+    return [...SHOWCASE_CASES];
   },
 
   getProductBySlug(slug) {

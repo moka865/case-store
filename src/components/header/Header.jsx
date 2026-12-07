@@ -236,7 +236,7 @@ export function Header() {
                 </button>
 
                 <FirstVisitPopover
-                  open={showFirstVisitPopover}
+                  open={showFirstVisitPopover && pathname !== '/'}
                   onChooseNow={() => setIsModelSelectorOpen(true)}
                   onDismiss={dismissFirstVisitPopover}
                 />

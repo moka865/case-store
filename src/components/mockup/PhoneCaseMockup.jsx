@@ -1,5 +1,16 @@
 import { useId } from 'react';
+import product1Url from '../../assets/showcase/product-1.webp';
+import product2Url from '../../assets/showcase/product-2.webp';
+import product3Url from '../../assets/showcase/product-3.webp';
+import product4Url from '../../assets/showcase/product-4.webp';
 import { CaseArtwork } from './CaseArtworks';
+
+const PHOTO_ARTWORKS = {
+  'persian-stallions': product1Url,
+  'morning-shift-edition': product2Url,
+  'starry-night': product3Url,
+  'golden-tide': product4Url,
+};
 
 /**
  * Per-model realistic camera island cutouts rendered in 240x500 device coordinates.
@@ -202,13 +213,20 @@ export function PhoneCaseMockup({
 
   const isArabicName = printedName?.script === 'arabic';
   const nameColor = printedName?.ink === 'dark' ? '#26282B' : '#F6F6F3';
+  const photoCutoutUrl =
+    !artworkNode &&
+    artworkId &&
+    PHOTO_ARTWORKS[artworkId] &&
+    (!customImage?.url || customImage.url.startsWith('idb://'))
+      ? PHOTO_ARTWORKS[artworkId]
+      : null;
 
   return (
     <div
       dir="ltr"
       className={`relative select-none ${interactive ? 'case-lift-self' : ''} ${className}`}
       style={{
-        aspectRatio: `${aspectRatio}`,
+        aspectRatio: photoCutoutUrl ? '460 / 912' : `${aspectRatio}`,
         containerType: 'inline-size',
         ...style,
       }}
@@ -220,7 +238,22 @@ export function PhoneCaseMockup({
     >
       {/* Inner transform layer lifts the hardware shell + printed name together without layout shift */}
       <div className={`relative w-full h-full ${interactive ? 'case-lift-motion' : ''}`}>
-        {/* Physical hardware shell SVG (outer rim + side buttons + clipped artwork + silhouette wall shadow) */}
+        {photoCutoutUrl ? (
+          <img
+            src={photoCutoutUrl}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            width={460}
+            height={912}
+            className={`block h-full w-full object-contain select-none ${shadowClass} ${
+              interactive && shadow !== false ? 'case-lift-shadow' : ''
+            }`}
+          />
+        ) : (
+        /* Physical hardware shell SVG (outer rim + side buttons + clipped artwork + silhouette wall shadow) */
         <svg
           viewBox="-6 -4 252 508"
           className={`block w-full h-full overflow-visible ${shadowClass} ${
@@ -298,6 +331,7 @@ export function PhoneCaseMockup({
         {/* Authentic per-model camera island cutout */}
         <CameraCutout layout={cameraLayout} />
       </svg>
+        )}
 
       {/* HTML overlay for crisp native Arabic/Latin font rendering & shaping on printed names */}
       {printedName?.enabled && printedName?.text?.trim() ? (

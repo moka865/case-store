@@ -2,7 +2,7 @@
 
 ## Source of truth
 - Before writing or changing any UI (components, pages, styles, animations), read `DESIGN.md` in the project root and follow it strictly.
-- Its tokens (colors, type, spacing, radius, motion) are the single source of truth. Define them once as CSS variables / Tailwind theme values. Never invent new colors, fonts or radii.
+- Its tokens (colors, type, spacing, radius, motion) are the single source of truth—including the unified hero-only Logo Gold stage (`--hero-stage-bg: var(--brand-yellow)`), while every `.product-stage` card keeps the fixed `--card-bg` (`#ECEAE4`) background. Define tokens once as CSS variables / Tailwind theme values. Never invent ad-hoc colors, fonts or radii.
 
 ## Arabic and RTL
 - The site is Arabic and right-to-left (`lang="ar"`, `dir="rtl"`). Only product names are English, wrapped in `<bdi dir="ltr">`.
@@ -24,6 +24,6 @@
 
 ## Before you finish
 - Open the page in the browser at 390px, 1280px, 1440px, and 1920px wide and take screenshots.
-- Verify no vertical gap between consecutive sections exceeds 80px on desktop, no grid row has unfilled columns, no empty horizontal band exceeds ~120px inside the container, and at 1440x900 both the hero and the next section's heading are visible above the fold.
+- Verify no vertical gap between consecutive sections exceeds 80px on desktop, no grid row has unfilled columns, no empty horizontal band exceeds ~120px inside the container, and the hero cleanly fills the full first screen (`100svh`) before transitioning into `#designs`.
 - Critique the result against `DESIGN.md`, find the most generic-looking element, and fix it.
 - Report what you changed in two or three lines.
