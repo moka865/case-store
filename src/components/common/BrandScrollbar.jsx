@@ -17,6 +17,18 @@ export function BrandScrollbar() {
 
   useEffect(() => {
     let rafId = null;
+    let baseline = { width: 0, scrollH: 0, thumbH: MIN_THUMB_H };
+    let appliedThumbH = -1;
+    let prevScrollY = null;
+    let prevThumbY = null;
+
+    const getViewportH = (docEl) => {
+      const vv = window.visualViewport;
+      if (vv && Math.abs((vv.scale || 1) - 1) < 0.01 && vv.height > 0) {
+        return Math.round(vv.height);
+      }
+      return window.innerHeight || docEl.clientHeight;
+    };
 
     const sync = () => {
       rafId = null;
@@ -25,13 +37,15 @@ export function BrandScrollbar() {
       if (!railEl || !thumbEl) return;
 
       const docEl = document.documentElement;
-      const viewportH = window.innerHeight || docEl.clientHeight;
+      const viewportH = getViewportH(docEl);
       const scrollH = Math.max(docEl.scrollHeight, document.body?.scrollHeight || 0);
       const maxScroll = Math.max(0, scrollH - viewportH);
 
       if (maxScroll <= 2) {
         railEl.dataset.scrollable = 'false';
         metricsRef.current = { trackH: 0, thumbH: MIN_THUMB_H, maxScroll: 0 };
+        prevScrollY = 0;
+        prevThumbY = 0;
         return;
       }
 
@@ -39,16 +53,56 @@ export function BrandScrollbar() {
       const trackH = railEl.clientHeight;
       if (trackH <= 0) return;
 
-      const thumbH = Math.max(
-        MIN_THUMB_H,
-        Math.min(trackH, Math.round((viewportH / scrollH) * trackH))
-      );
-      const maxTravel = Math.max(0, trackH - thumbH);
-      const scrollY = Math.max(0, Math.min(maxScroll, window.scrollY || docEl.scrollTop || 0));
-      const thumbY = maxScroll > 0 ? (scrollY / maxScroll) * maxTravel : 0;
+      // Recompute thumb height only on initial mount, width/orientation change, or real document height change
+      // so mobile browser toolbar retraction never stretches or jumps the thumb mid-scroll.
+      const width = window.innerWidth;
+      const widthChanged = baseline.width !== width;
+      if (widthChanged) {
+        prevScrollY = null;
+        prevThumbY = null;
+      }
+      if (
+        widthChanged ||
+        Math.abs(scrollH - baseline.scrollH) > 2 ||
+        appliedThumbH < 0
+      ) {
+        const nextThumbH = Math.max(
+          MIN_THUMB_H,
+          Math.min(trackH, Math.round((viewportH / scrollH) * trackH))
+        );
+        baseline = { width, scrollH, thumbH: nextThumbH };
+      }
 
+      const thumbH = Math.min(trackH, baseline.thumbH);
+      const maxTravel = Math.max(0, trackH - thumbH);
+      const rawScrollY = window.scrollY || docEl.scrollTop || 0;
+      const scrollY = Math.max(0, Math.min(maxScroll, rawScrollY));
+
+      let thumbY = maxScroll > 0 ? (scrollY / maxScroll) * maxTravel : 0;
+
+      // Keep thumb motion strictly monotonic with scroll direction during mobile toolbar transitions
+      if (dragRef.current === null && prevScrollY !== null && prevThumbY !== null) {
+        if (scrollY <= 0) {
+          thumbY = 0;
+        } else if (scrollY >= maxScroll - 1) {
+          thumbY = maxTravel;
+        } else if (scrollY > prevScrollY && thumbY < prevThumbY) {
+          thumbY = Math.min(maxTravel, prevThumbY);
+        } else if (scrollY < prevScrollY && thumbY > prevThumbY) {
+          thumbY = Math.max(0, prevThumbY);
+        } else if (scrollY === prevScrollY) {
+          thumbY = Math.max(0, Math.min(maxTravel, prevThumbY));
+        }
+      }
+
+      prevScrollY = scrollY;
+      prevThumbY = thumbY;
       metricsRef.current = { trackH, thumbH, maxScroll };
-      thumbEl.style.height = `${thumbH}px`;
+
+      if (appliedThumbH !== thumbH) {
+        appliedThumbH = thumbH;
+        thumbEl.style.height = `${thumbH}px`;
+      }
       thumbEl.style.transform = `translate3d(0, ${thumbY.toFixed(1)}px, 0)`;
     };
 
@@ -60,18 +114,21 @@ export function BrandScrollbar() {
     scheduleSync();
     window.addEventListener('scroll', scheduleSync, { passive: true });
     window.addEventListener('resize', scheduleSync, { passive: true });
+    window.visualViewport?.addEventListener('resize', scheduleSync, { passive: true });
 
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(scheduleSync);
       ro.observe(document.documentElement);
       if (document.body) ro.observe(document.body);
+      if (railRef.current) ro.observe(railRef.current);
     }
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', scheduleSync);
+      window.visualViewport?.removeEventListener('resize', scheduleSync);
       if (ro) ro.disconnect();
     };
   }, [pathname]);

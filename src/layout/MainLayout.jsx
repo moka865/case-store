@@ -91,7 +91,7 @@ export function MainLayout() {
   }, [pathname, routeGroup, setIsModelSelectorOpen]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--paper)] pb-[var(--mobile-bottom-nav-h)] text-[var(--ink)]">
+    <div className="flex min-h-svh flex-col bg-[var(--paper)] pb-[var(--mobile-bottom-nav-h)] text-[var(--ink)]">
       <Header />
 
       {/* Non-sticky mobile COD & shipping strip — visible at page top without eating scroll height */}
